@@ -6,10 +6,9 @@ Fortunately, every present is a box (a perfect right rectangular prism), which m
 if arg[2] == "debug" then
 	require("lldebugger").start()
 end
-
 local testing = true
 
-local examples = {
+local wrapping_examples = {
 	{
 		input = { 2, 3, 4 },
 		output = 58,
@@ -35,7 +34,7 @@ local function calculate_wrapping(l, w, h)
 end
 
 if testing then
-	for i, example in ipairs(examples) do
+	for i, example in ipairs(wrapping_examples) do
 		local result = calculate_wrapping(table.unpack(example.input))
 		print(string.format("Result: %i, Expected: %i\n", result, example.output))
 	end
@@ -52,16 +51,58 @@ local function process_line(line)
 	return numbers
 end
 
----Calculates the required wrapping paper for the whole bunch of packages from the file.
----@return integer
-local function process_gifts()
-	local total = 0
-	for line in io.lines("2015/day2/day2.txt") do
-		local numbers = process_line(line)
-		local square_footage = calculate_wrapping(table.unpack(numbers))
-		total = total + square_footage
-	end
-	return total
+--[[--- Part Two ---
+The elves are also running low on ribbon. Ribbon is all the same width, so they only have to worry about the length they need to order, which they would again like to be exact.
+The ribbon required to wrap a present is the shortest distance around its sides, or the smallest perimeter of any one face. Each present also requires a bow made out of ribbon as well; the feet of ribbon required for the perfect bow is equal to the cubic feet of volume of the present. Don't ask how they tie the bow, though; they'll never tell.]]
+
+local ribbon_examples = {
+	{
+		input = { 2, 3, 4 },
+		output = 34,
+	},
+	{
+		input = { 1, 1, 10 },
+		output = 14,
+	},
+}
+
+---Calculates the wrapping required for the box, based on its dimensions
+---@param l number
+---@param w number
+---@param h number
+---@return number
+local function calculate_ribbon(l, w, h)
+	local perimeters = {}
+	table.insert(perimeters, 2 * l + 2 * w)
+	table.insert(perimeters, 2 * l + 2 * h)
+	table.insert(perimeters, 2 * w + 2 * h)
+	table.sort(perimeters)
+
+	local volume = l * w * h
+	return perimeters[1] + volume
 end
 
-print(process_gifts())
+if testing then
+	for i, example in ipairs(ribbon_examples) do
+		local result = calculate_ribbon(table.unpack(example.input))
+		print(string.format("Result: %i, Expected: %i\n", result, example.output))
+	end
+end
+
+---Calculates the required wrapping paper and ribbon for the whole bunch of packages from the file.
+---@return integer, integer
+local function process_gifts()
+	local wrapping = 0
+	local ribbon = 0
+	for line in io.lines("2015/day2/day2.txt") do
+		local numbers = process_line(line)
+		local gift_wrapping = calculate_wrapping(table.unpack(numbers))
+		local gift_ribbon = calculate_ribbon(table.unpack(numbers))
+		wrapping = wrapping + gift_wrapping
+		ribbon = ribbon + gift_ribbon
+	end
+	return wrapping, ribbon
+end
+
+local wrapping, ribbon = process_gifts()
+print(string.format("Wrapping: %d, Ribbon: %d", wrapping, ribbon))
